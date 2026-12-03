@@ -154,6 +154,20 @@ drop policy if exists "Auth manage mensajes" on public.mensajes;
 create policy "Auth manage mensajes" on public.mensajes
   for all to authenticated using (true) with check (true);
 
+-- Permisos PostgreSQL para roles anon y authenticated
+grant usage on schema public to anon, authenticated;
+grant select on public.persona, public.experiencia, public.educacion, public.skills, public.proyectos to anon;
+grant insert on public.mensajes to anon;
+grant select, insert, update, delete on
+  public.persona,
+  public.experiencia,
+  public.educacion,
+  public.skills,
+  public.proyectos,
+  public.mensajes
+to authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;
+
 -- 3. STORAGE BUCKET (para avatar, capturas de proyectos y CV en PDF)
 -- ----------------------------------------------------------------------------
 
