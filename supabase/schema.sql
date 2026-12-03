@@ -190,12 +190,12 @@ insert into public.persona (
   locacion, disponible, github_url, linkedin_url, twitter_url
 )
 select
-  'Luciano',
+  'Luciano Daniel',
   'Vidal',
-  'Desarrollador Web Full Stack',
-  'Full Stack Web Developer',
-  'Desarrollo aplicaciones web modernas, rápidas y responsivas con foco en Angular, TypeScript, Supabase y Python. Combino experiencia técnica con más de 10 años liderando equipos operativos, priorizando claridad, calidad de código y soluciones prácticas.',
-  'I build modern, fast, and responsive web applications focused on Angular, TypeScript, Supabase, and Python. I combine software engineering with over 10 years of team leadership experience, prioritizing clarity, code quality, and practical solutions.',
+  'Desarrollador Full Stack · Digitalización de Procesos & ISO 9001',
+  'Full Stack Developer · Process Digitalization & ISO 9001',
+  'Más de 11 años de trayectoria en Trenes Argentinos (Puesto de Control Trenes — Línea Roca), combinando operación ferroviaria en tiempo real con el desarrollo de software a medida. Especializado en digitalizar procesos críticos, arquitecturas multipuesto local/nube, automatización administrativa (SAP) y gestión de calidad bajo norma ISO 9001.',
+  'Over 11 years of experience at Trenes Argentinos (Train Control Center — Roca Line), combining real-time rail operations with custom software development. Specialized in digitalizing critical workflows, resilient local/cloud multi-station architectures, administrative automation (SAP), and ISO 9001 quality management.',
   'Buenos Aires, Argentina',
   true,
   'https://github.com/Lucho-Vidal',
@@ -208,26 +208,59 @@ insert into public.experiencia (
 )
 select * from (values
   (
-    'Supervisor de Personal',
+    'Auditor Interno ISO 9001 & Gestión de Personal (PCT — Línea Roca)',
     'Trenes Argentinos',
-    date '2015-05-13',
+    date '2025-01-01',
     null::date,
     true,
-    'Supervisor de personal en el control operativo de Trenes Argentinos, liderando equipos de aproximadamente 200 personas. Gestión de incidencias en tiempo real, coordinación operativa, toma de decisiones bajo presión y trabajo en equipo.',
-    'Operations supervisor at Trenes Argentinos leading teams of approximately 200 people. Real-time incident management, operational coordination, decision-making under pressure, and cross-team collaboration.',
-    array['Liderazgo', 'Gestión de Equipos', 'Resolución de Problemas'],
+    'Preparación activa y defensa de auditorías internas ISO 9001 en el Puesto de Control Trenes; diseño y dictado de capacitaciones en gestión por procesos y cultura de calidad. Gestión y carga de suplencias en SAP, liquidación operativa de horas extraordinarias y mayor función, y enlace directo del PCT con Administración de Personal, Selección y Capacitación de RRHH.',
+    'Active preparation and defense of ISO 9001 internal audits at the Train Control Center; design and delivery of process management and quality training. SAP shift/coverage administration, overtime and acting-role operational payroll consolidation, and direct liaison with HR.',
+    array['ISO 9001', 'SAP', 'Gestión por Procesos', 'Digitalización', 'Capacitación'],
     1
   ),
   (
-    'Técnico de Mantenimiento de Computadoras',
-    'Independiente',
-    date '2009-12-01',
-    null::date,
-    true,
-    'Armado, diagnóstico, mantenimiento preventivo y correctivo de hardware, e instalación y configuración de sistemas operativos Windows y Ubuntu Linux.',
-    'PC assembly, hardware diagnostics, preventive and corrective maintenance, and Windows / Ubuntu Linux operating system administration.',
-    array['Hardware', 'Windows', 'Ubuntu Linux', 'Redes'],
+    'Supervisor de Relevo — Mesa de Elementos Eléctrico (PCT)',
+    'Trenes Argentinos',
+    date '2019-01-01',
+    date '2024-12-31',
+    false,
+    'Coordinación y asignación de personal de conducción (~200 personas) bajo presión operativa en tiempo real para resguardar la regularidad y puntualidad del servicio ferroviario.',
+    'Real-time coordination and scheduling of train operating personnel (~200 staff) under high operational pressure to safeguard service regularity and punctuality.',
+    array['Liderazgo', 'Gestión de Equipos', 'Toma de Decisiones', 'Operación en Tiempo Real'],
     2
+  ),
+  (
+    'Operador — Mesa de Demoras (PCT)',
+    'Trenes Argentinos',
+    date '2018-01-01',
+    date '2019-01-01',
+    false,
+    'Registro y seguimiento analítico de novedades e incidencias de tráfico en vía, generando trazabilidad operativa para la toma de decisiones.',
+    'Analytical logging and tracking of rail traffic incidents and service disruptions, providing operational traceability for decision-making.',
+    array['Análisis Operativo', 'Trazabilidad', 'Gestión de Incidencias'],
+    3
+  ),
+  (
+    'Tecnología Operativa — Gerencia de Sistemas',
+    'Trenes Argentinos',
+    date '2016-01-01',
+    date '2018-01-01',
+    false,
+    'Replicación y parametrización de la operativa del Puesto de Control Trenes en los sistemas corporativos Crossway y SIGOF.',
+    'Replication and configuration of Train Control Center operations across corporate systems (Crossway and SIGOF).',
+    array['Crossway', 'SIGOF', 'Parametrización de Sistemas'],
+    4
+  ),
+  (
+    'Control de Pasaje',
+    'Trenes Argentinos',
+    date '2015-05-13',
+    date '2016-01-01',
+    false,
+    'Atención al usuario, control operativo en estaciones y conocimiento directo del servicio en campo.',
+    'Passenger assistance, station operational control, and hands-on field knowledge of rail operations.',
+    array['Operación en Campo', 'Atención al Usuario'],
+    5
   )
 ) as v(puesto, empresa, fecha_inicio, fecha_fin, actual, descripcion_es, descripcion_en, tecnologias, orden)
 where not exists (select 1 from public.experiencia);
@@ -237,14 +270,34 @@ insert into public.educacion (
 )
 select * from (values
   (
+    'Auditor Interno ISO 9001',
+    'Certificación en Gestión de Calidad',
+    date '2026-01-01',
+    date '2026-03-01',
+    false,
+    'Formación y certificación como Auditor Interno bajo norma ISO 9001, enfocada en gestión por procesos, trazabilidad, auditorías internas y mejora continua.',
+    'Certified ISO 9001 Internal Auditor training focused on process management, traceability, internal audits, and continuous improvement.',
+    1
+  ),
+  (
+    'Capacitador Interno Certificado',
+    'Formación y RRHH — Trenes Argentinos',
+    date '2024-06-01',
+    date '2024-06-30',
+    false,
+    'Certificación como Capacitador Interno. Diseño y dictado de cursos operativos y técnicos: Sistema CAF, Excel Intermedio y Calidad Operativa.',
+    'Certified Internal Trainer. Design and delivery of technical and operational courses: CAF System, Intermediate Excel, and Operational Quality.',
+    2
+  ),
+  (
     'Bootcamp Frontend Web Development',
     'MindHub',
     date '2023-01-18',
     date '2023-03-30',
     false,
-    'Curso intensivo de programación web frontend. Profundización en HTML5, CSS3, Bootstrap, JavaScript Vanilla (DOM, eventos, asincronismo) e introducción a Vue.js para aplicaciones dinámicas.',
-    'Intensive frontend web development bootcamp covering HTML5, CSS3, Bootstrap, Vanilla JavaScript (DOM, events, async), and Vue.js for dynamic web applications.',
-    1
+    'Curso intensivo de programación web frontend: HTML5, CSS3, Bootstrap, JavaScript Vanilla (DOM, eventos, asincronismo) y Vue.js.',
+    'Intensive frontend web development bootcamp covering HTML5, CSS3, Bootstrap, Vanilla JavaScript (DOM, events, async), and Vue.js.',
+    3
   ),
   (
     'Desarrollador Web Full Stack',
@@ -254,7 +307,7 @@ select * from (values
     false,
     'Formación Full Stack orientada al desarrollo de aplicaciones web completas con Angular, TypeScript, APIs REST y bases de datos relacionales.',
     'Full Stack web development program focused on building complete web applications with Angular, TypeScript, REST APIs, and relational databases.',
-    2
+    4
   ),
   (
     'Python sin Fronteras',
@@ -264,24 +317,24 @@ select * from (values
     false,
     'Curso completo de Python abarcando programación orientada a objetos, bases de datos, interfaces gráficas con Tkinter y desarrollo web con Flask.',
     'Comprehensive Python course covering OOP, databases, desktop UIs with Tkinter, and web development with Flask.',
-    3
+    5
   ),
   (
-    'Licenciatura en Sistemas',
-    'Universidad',
+    'Licenciatura en Sistemas (hasta 2º año)',
+    'Universidad Nacional de Lanús (UNLa)',
     date '2019-03-20',
-    null::date,
-    true,
-    'Formación universitaria en ciencias de la computación: programación de bajo nivel (Assembler), fundamentos en C, programación orientada a objetos y desarrollo con Python.',
-    'Computer science degree coursework covering low-level programming (Assembler), C fundamentals, object-oriented programming, and Python development.',
-    4
+    date '2021-12-01',
+    false,
+    'Estudios universitarios cursados hasta 2º año (programación de bajo nivel, fundamentos en C, POO y Python), complementados con formación continua autodidacta en bases de datos y desarrollo de software.',
+    'Computer science coursework completed through 2nd year (low-level programming, C fundamentals, OOP, Python), complemented by ongoing self-taught training in databases and software engineering.',
+    6
   )
 ) as v(titulo, instituto, fecha_inicio, fecha_fin, actual, descripcion_es, descripcion_en, orden)
 where not exists (select 1 from public.educacion);
 
 insert into public.skills (nombre, categoria, orden)
 select * from (values
-  ('Angular', 'frontend', 1),
+  ('Angular 19', 'frontend', 1),
   ('TypeScript', 'frontend', 2),
   ('JavaScript', 'frontend', 3),
   ('HTML5 & CSS3', 'frontend', 4),
@@ -291,16 +344,19 @@ select * from (values
   ('Flask', 'backend', 2),
   ('Node.js', 'backend', 3),
   ('REST APIs', 'backend', 4),
+  ('Arquitectura Local/Nube', 'backend', 5),
   ('Supabase', 'db_cloud', 1),
   ('PostgreSQL', 'db_cloud', 2),
-  ('Firebase Hosting', 'db_cloud', 3),
-  ('MySQL / SQLite', 'db_cloud', 4),
-  ('Git & GitHub', 'tools', 1),
-  ('Linux / Ubuntu', 'tools', 2),
-  ('GitHub Actions', 'tools', 3),
-  ('Liderazgo de Equipos', 'soft', 1),
-  ('Trabajo en Equipo', 'soft', 2),
-  ('Toma de Decisiones', 'soft', 3)
+  ('SQLite / MySQL', 'db_cloud', 3),
+  ('Firebase Hosting', 'db_cloud', 4),
+  ('Git & GitHub Actions', 'tools', 1),
+  ('SAP (Gestión de Personal)', 'tools', 2),
+  ('Excel Intermedio / Avanzado', 'tools', 3),
+  ('Linux / Ubuntu', 'tools', 4),
+  ('Auditoría Interna ISO 9001', 'soft', 1),
+  ('Digitalización de Procesos', 'soft', 2),
+  ('Liderazgo de Equipos', 'soft', 3),
+  ('Capacitación Interna', 'soft', 4)
 ) as v(nombre, categoria, orden)
 where not exists (select 1 from public.skills);
 
@@ -309,15 +365,59 @@ insert into public.proyectos (
 )
 select * from (values
   (
+    'CRONO — Suite Integral de Gestión de Personal PCT',
+    '2025 – 2026',
+    'Aplicación integral orientada a centralizar legajos digitales, turnos SAP, licencias anuales, horas extraordinarias, roles y auditoría interna. Diseñada con base de datos local y replicación en nube para operación multipuesto a prueba de contingencias de red.',
+    'Comprehensive workforce management suite centralizing digital employee records, SAP shifts, annual leave, overtime, roles, and internal audit trails. Built with a resilient local database plus cloud replication for network-fault-tolerant multi-station operation.',
+    null,
+    null,
+    array['Arquitectura Local/Nube', 'Bases de Datos', 'SAP', 'Multipuesto', 'Auditoría'],
+    true,
+    1
+  ),
+  (
+    'RENO v2.0.0 — Registro de Novedades del Personal',
+    '2024 – 2026',
+    'Ideación, diseño e implementación de un sistema centralizado para el seguimiento y asignación del personal de abordo. La versión 2.0.0 incorpora servicio de ciclo, motor de búsqueda de trenes/turnos y registro automatizado de ordenamiento.',
+    'End-to-end design and implementation of a centralized system for tracking and assigning onboard rail staff. Version 2.0.0 introduces cycle scheduling, a train/shift search engine, and automated dispatch logging.',
+    null,
+    null,
+    array['Digitalización', 'Búsqueda en Tiempo Real', 'Automatización', 'Bases de Datos'],
+    true,
+    2
+  ),
+  (
+    'HOROS — Gestión de Ocupaciones de Vía',
+    '2025 – 2026',
+    'Sistema en desarrollo para digitalizar y agilizar el circuito de ocupación de vías en 3 niveles de interacción (Solicitante, Autorizador y Operador PCT), reduciendo fricciones operativas y tiempos muertos.',
+    'In-progress workflow platform digitalizing track-occupancy approvals across 3 interaction tiers (Requester, Authorizer, and Control Center Operator), reducing operational friction and downtime.',
+    null,
+    null,
+    array['Workflow 3 Niveles', 'Control Operativo', 'Full Stack'],
+    false,
+    3
+  ),
+  (
+    'Refactorización SIRENO',
+    '2025 – 2026',
+    'Modernización integral del aplicativo histórico de novedades, informes y partes diarios del Puesto de Control Trenes para asegurar compatibilidad, estabilidad y agilidad operativa.',
+    'End-to-end modernization of the legacy Train Control Center daily incident reporting and logbook application to guarantee compatibility and operational agility.',
+    null,
+    null,
+    array['Refactorización', 'Modernización Legacy', 'Reportes Operativos'],
+    false,
+    4
+  ),
+  (
     'LV.dev Portfolio v2',
     '2026',
-    'Portfolio personal modernizado con Angular 19 Standalone, Tailwind CSS, Dark/Light mode, soporte bilingüe ES/EN, integración en vivo con GitHub y backend serverless en Supabase con Keep-Alive automático.',
+    'Portfolio personal modernizado con Angular 19 Standalone, Tailwind CSS, modo Claro/Oscuro, soporte bilingüe ES/EN, repos de GitHub en vivo y backend serverless en Supabase con Keep-Alive automático.',
     'Modernized personal portfolio built with Angular 19 Standalone, Tailwind CSS, Dark/Light mode, ES/EN i18n, live GitHub integration, and a serverless Supabase backend with automated Keep-Alive.',
     'https://luciano-vidal.web.app/',
     'https://github.com/Lucho-Vidal/Porfolio-FrontEnd',
     array['Angular 19', 'TypeScript', 'Tailwind CSS', 'Supabase', 'Firebase Hosting'],
-    true,
-    1
+    false,
+    5
   )
 ) as v(nombre, fecha, descripcion_es, descripcion_en, demo_url, repo_url, tecnologias, destacado, orden)
 where not exists (select 1 from public.proyectos);
