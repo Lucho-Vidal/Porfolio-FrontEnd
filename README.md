@@ -1,27 +1,47 @@
-# Porfolio
+# LV.dev — Portfolio Personal (Angular 19 + Supabase)
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 14.1.2.
+Portfolio personal de **Luciano Vidal** modernizado a **Angular 19 (Standalone Components + Signals)**, **Tailwind CSS** y **Supabase** (PostgreSQL + Auth + Storage), desplegado en **Firebase Hosting** (`https://luciano-vidal.web.app/`).
 
-## Development server
+## Características
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+- **Diseño editorial moderno** con modo **Oscuro / Claro** y soporte bilingüe **ES / EN**.
+- **Sin backend propio**: arquitectura serverless con **Supabase** (reemplazando el antiguo backend Spring Boot en Render).
+- **Supabase Keep-Alive automático**: workflow en `.github/workflows/supabase-keepalive.yml` que hace un ping liviano cada 4 días para evitar el pausado por inactividad del plan gratuito.
+- **GitHub en vivo**: sección automática con tus repositorios públicos recientes.
+- **Panel Admin oculto (`/admin`)**: autenticado con Supabase Auth (sin registro público), con subida directa de avatar, CV en PDF e imágenes de proyectos a Supabase Storage, CRUD completo y bandeja de mensajes de contacto.
 
-## Code scaffolding
+## Configuración de Supabase (una sola vez)
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+1. Creá un proyecto gratuito en [supabase.com](https://supabase.com).
+2. Abrí el **SQL Editor**, pegá el contenido de [`supabase/schema.sql`](supabase/schema.sql) y ejecutalo. Esto crea las tablas, las políticas **Row Level Security (RLS)**, el bucket `portfolio-media` y los datos iniciales.
+3. En **Authentication → Providers → Email**, desactivá **Enable Sign Ups** para que nadie pueda registrarse públicamente.
+4. En **Authentication → Users**, creá manualmente tu usuario administrador (email y contraseña).
+5. En **Settings → API**, copiá tu `Project URL` y tu `anon public` key y pegalas en:
+   - `src/environments/environment.ts`
+   - `src/environments/environment.prod.ts`
 
-## Build
+## Configurar Keep-Alive en GitHub Actions
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+Para que Supabase nunca se pause por inactividad:
 
-## Running unit tests
+1. En tu repositorio de GitHub, andá a **Settings → Secrets and variables → Actions**.
+2. Agregá dos **Repository secrets**:
+   - `SUPABASE_URL`: tu Project URL (ej. `https://xxxx.supabase.co`)
+   - `SUPABASE_ANON_KEY`: tu `anon public` key
+3. Listo: el workflow correrá cada 4 días automáticamente (también podés probarlo manualmente desde la pestaña **Actions → Supabase Keep-Alive → Run workflow**).
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+## Desarrollo y Deploy
 
-## Running end-to-end tests
+```bash
+# Instalar dependencias
+npm install
 
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
+# Servidor de desarrollo local
+npm start
 
-## Further help
+# Build de producción
+npm run build
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+# Deploy a Firebase Hosting
+firebase deploy --only hosting
+```

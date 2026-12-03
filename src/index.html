@@ -1,15 +1,48 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" class="scroll-smooth">
 <head>
   <meta charset="utf-8">
-  <title>Porfolio</title>
+  <title>Luciano Vidal — LV.dev | Desarrollador Web Full Stack</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" type="image/x-icon" href="./assets/logo.ico">
-  <script src="https://kit.fontawesome.com/1dce208c43.js" crossorigin="anonymous"></script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.9.1/font/bootstrap-icons.css">
+  <meta name="description" content="Portfolio de Luciano Vidal (LV.dev). Desarrollador Web Full Stack especializado en Angular, TypeScript, Supabase y Python.">
+  <meta name="author" content="Luciano Vidal">
+  <meta name="theme-color" content="#0F766E">
+
+  <!-- Open Graph / LinkedIn / WhatsApp -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://luciano-vidal.web.app/">
+  <meta property="og:title" content="Luciano Vidal — LV.dev | Desarrollador Web Full Stack">
+  <meta property="og:description" content="Desarrollo aplicaciones web modernas, rápidas y responsivas con Angular, TypeScript, Supabase y Python.">
+  <meta property="og:locale" content="es_AR">
+
+  <!-- Twitter / X -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@Vidal277">
+  <meta name="twitter:title" content="Luciano Vidal — LV.dev | Desarrollador Web Full Stack">
+  <meta name="twitter:description" content="Desarrollo aplicaciones web modernas, rápidas y responsivas con Angular, TypeScript, Supabase y Python.">
+
+  <link rel="icon" type="image/x-icon" href="assets/logo.ico">
+
+  <!-- Google Fonts: Space Grotesk, Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Prevent theme flash on load -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('lv-theme');
+        var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (saved === 'dark' || (!saved && prefersDark)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
 </head>
-<body>
+<body class="bg-canvas-light text-zinc-900 dark:bg-canvas-dark dark:text-zinc-100 antialiased selection:bg-teal-600/20 selection:text-teal-800 dark:selection:bg-teal-400/20 dark:selection:text-teal-200">
   <app-root></app-root>
 </body>
 </html>

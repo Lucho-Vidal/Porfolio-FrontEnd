@@ -1,0 +1,477 @@
+<div class="min-h-screen bg-canvas-light dark:bg-canvas-dark">
+  <!-- Admin Header -->
+  <header class="border-b border-stone-200 bg-white/80 backdrop-blur-md dark:border-zinc-800 dark:bg-[#14161B]/80">
+    <div class="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
+      <div class="flex items-center gap-3">
+        <a routerLink="/" class="font-mono text-sm font-bold text-zinc-900 dark:text-zinc-50">
+          LV<span class="text-teal-700 dark:text-teal-400">.dev</span>
+        </a>
+        <span class="rounded-md bg-stone-100 px-2 py-0.5 font-mono text-[11px] text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
+          Admin
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a routerLink="/" class="btn-secondary !px-3 !py-1.5 text-xs">
+          ← Ver Portfolio
+        </a>
+        <button
+          type="button"
+          (click)="theme.toggle()"
+          class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-stone-200 bg-white text-xs text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
+        >
+          {{ theme.isDark() ? '☀' : '☾' }}
+        </button>
+        @if (sb.currentUser()) {
+          <button
+            type="button"
+            (click)="onLogout()"
+            class="rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 transition-colors hover:bg-red-100 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
+          >
+            Salir
+          </button>
+        }
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-5xl px-4 py-10 sm:px-6">
+    <!-- Toast -->
+    @if (toast(); as t) {
+      <div
+        class="mb-6 rounded-xl border px-4 py-3 text-sm font-medium"
+        [class]="
+          t.error
+            ? 'border-red-200 bg-red-50 text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300'
+            : 'border-teal-200 bg-teal-50 text-teal-800 dark:border-teal-900 dark:bg-teal-950/40 dark:text-teal-300'
+        "
+      >
+        {{ t.text }}
+      </div>
+    }
+
+    <!-- State 1: Supabase not configured yet -->
+    @if (!sb.isConfigured) {
+      <div class="editorial-card mx-auto max-w-xl p-8">
+        <p class="section-eyebrow">Configuración pendiente</p>
+        <h1 class="mt-2 font-display text-2xl font-bold text-zinc-950 dark:text-zinc-50">
+          Conectá tu proyecto de Supabase
+        </h1>
+        <p class="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+          El portfolio está mostrando datos iniciales de respaldo. Para habilitar el panel de administración, la subida de archivos y el formulario de contacto:
+        </p>
+        <ol class="mt-4 list-decimal space-y-2 pl-5 text-sm text-zinc-700 dark:text-zinc-300">
+          <li>Creá un proyecto gratuito en <strong>supabase.com</strong>.</li>
+          <li>Ejecutá el archivo <code class="font-mono text-xs">supabase/schema.sql</code> en el SQL Editor.</li>
+          <li>Creá tu usuario admin en <strong>Authentication → Users</strong> (con registro público deshabilitado).</li>
+          <li>Pegá tu <code class="font-mono text-xs">supabaseUrl</code> y <code class="font-mono text-xs">supabaseAnonKey</code> en <code class="font-mono text-xs">src/environments/environment.ts</code> y <code class="font-mono text-xs">environment.prod.ts</code>.</li>
+        </ol>
+      </div>
+    } @else if (!sb.currentUser()) {
+      <!-- State 2: Login Screen -->
+      <div class="editorial-card mx-auto max-w-md p-8">
+        <p class="section-eyebrow">Acceso restringido</p>
+        <h1 class="mt-2 font-display text-2xl font-bold text-zinc-950 dark:text-zinc-50">
+          Iniciar sesión
+        </h1>
+        <p class="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
+          Usá el email y contraseña configurados en Supabase Auth.
+        </p>
+
+        <form (ngSubmit)="onLogin()" class="mt-6 space-y-4">
+          <div>
+            <label for="admin-email" class="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
+              Email
+            </label>
+            <input
+              id="admin-email"
+              name="email"
+              type="email"
+              required
+              [(ngModel)]="loginEmail"
+              class="input-field"
+              placeholder="tu@email.com"
+            />
+          </div>
+          <div>
+            <label for="admin-pass" class="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
+              Contraseña
+            </label>
+            <input
+              id="admin-pass"
+              name="password"
+              type="password"
+              required
+              [(ngModel)]="loginPassword"
+              class="input-field"
+              placeholder="••••••••"
+            />
+          </div>
+
+          @if (loginError()) {
+            <p class="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700 dark:bg-red-950/40 dark:text-red-300">
+              {{ loginError() }}
+            </p>
+          }
+
+          <button type="submit" [disabled]="busy()" class="btn-primary w-full">
+            {{ busy() ? 'Ingresando...' : 'Ingresar' }}
+          </button>
+        </form>
+      </div>
+    } @else {
+      <!-- State 3: Authenticated CMS -->
+      <div class="mb-8 flex flex-wrap gap-2 border-b border-stone-200 pb-4 dark:border-zinc-800">
+        @for (tab of [
+          { id: 'perfil', label: 'Perfil & CV' },
+          { id: 'experiencia', label: 'Experiencia' },
+          { id: 'educacion', label: 'Educación' },
+          { id: 'skills', label: 'Skills' },
+          { id: 'proyectos', label: 'Proyectos' },
+          { id: 'mensajes', label: 'Mensajes' }
+        ]; track tab.id) {
+          <button
+            type="button"
+            (click)="activeTab.set($any(tab.id))"
+            class="inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors"
+            [class]="
+              activeTab() === tab.id
+                ? 'bg-zinc-900 text-white dark:bg-teal-500 dark:text-zinc-950'
+                : 'border border-stone-200 bg-white text-zinc-700 hover:bg-stone-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300'
+            "
+          >
+            {{ tab.label }}
+            @if (tab.id === 'mensajes' && unreadCount() > 0) {
+              <span class="rounded-full bg-teal-600 px-1.5 py-0.5 font-mono text-[10px] text-white dark:bg-zinc-950 dark:text-teal-400">
+                {{ unreadCount() }}
+              </span>
+            }
+          </button>
+        }
+      </div>
+
+      <!-- TAB: PERFIL -->
+      @if (activeTab() === 'perfil') {
+        <form (ngSubmit)="savePersona()" class="editorial-card space-y-5 p-6 sm:p-8">
+          <h2 class="font-display text-xl font-bold">Información Personal & CV</h2>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label class="mb-1 block text-xs font-medium">Nombre</label>
+              <input name="nombre" [(ngModel)]="personaForm.nombre" class="input-field" required />
+            </div>
+            <div>
+              <label class="mb-1 block text-xs font-medium">Apellido</label>
+              <input name="apellido" [(ngModel)]="personaForm.apellido" class="input-field" required />
+            </div>
+            <div>
+              <label class="mb-1 block text-xs font-medium">Título (ES)</label>
+              <input name="titulo_es" [(ngModel)]="personaForm.titulo_es" class="input-field" required />
+            </div>
+            <div>
+              <label class="mb-1 block text-xs font-medium">Title (EN)</label>
+              <input name="titulo_en" [(ngModel)]="personaForm.titulo_en" class="input-field" required />
+            </div>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label class="mb-1 block text-xs font-medium">Bio (ES)</label>
+              <textarea name="bio_es" rows="4" [(ngModel)]="personaForm.bio_es" class="input-field"></textarea>
+            </div>
+            <div>
+              <label class="mb-1 block text-xs font-medium">Bio (EN)</label>
+              <textarea name="bio_en" rows="4" [(ngModel)]="personaForm.bio_en" class="input-field"></textarea>
+            </div>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label class="mb-1 block text-xs font-medium">Ubicación</label>
+              <input name="locacion" [(ngModel)]="personaForm.locacion" class="input-field" />
+            </div>
+            <div>
+              <label class="mb-1 block text-xs font-medium">Email público (opcional)</label>
+              <input name="email" type="email" [(ngModel)]="personaForm.email" class="input-field" />
+            </div>
+            <div>
+              <label class="mb-1 block text-xs font-medium">GitHub URL</label>
+              <input name="github_url" [(ngModel)]="personaForm.github_url" class="input-field" />
+            </div>
+            <div>
+              <label class="mb-1 block text-xs font-medium">LinkedIn URL</label>
+              <input name="linkedin_url" [(ngModel)]="personaForm.linkedin_url" class="input-field" />
+            </div>
+          </div>
+
+          <div class="grid gap-4 border-t border-stone-200 pt-5 sm:grid-cols-2 dark:border-zinc-800">
+            <div>
+              <label class="mb-1 block text-xs font-medium">Foto de perfil (Subir a Supabase Storage)</label>
+              <input type="file" accept="image/*" (change)="onUploadAvatar($event)" class="text-xs" />
+              @if (personaForm.avatar_url) {
+                <p class="mt-1 truncate font-mono text-[11px] text-teal-700 dark:text-teal-400">
+                  {{ personaForm.avatar_url }}
+                </p>
+              }
+            </div>
+            <div>
+              <label class="mb-1 block text-xs font-medium">CV en PDF (Subir a Supabase Storage)</label>
+              <input type="file" accept=".pdf" (change)="onUploadCv($event)" class="text-xs" />
+              @if (personaForm.cv_url) {
+                <p class="mt-1 truncate font-mono text-[11px] text-teal-700 dark:text-teal-400">
+                  {{ personaForm.cv_url }}
+                </p>
+              }
+            </div>
+          </div>
+
+          <label class="flex items-center gap-2 text-sm">
+            <input type="checkbox" name="disponible" [(ngModel)]="personaForm.disponible" class="rounded" />
+            Mostrar badge "Disponible para proyectos"
+          </label>
+
+          <button type="submit" [disabled]="busy()" class="btn-primary">
+            {{ busy() ? 'Guardando...' : 'Guardar Perfil' }}
+          </button>
+        </form>
+      }
+
+      <!-- TAB: EXPERIENCIA -->
+      @if (activeTab() === 'experiencia') {
+        <div class="grid gap-6 lg:grid-cols-12">
+          <form (ngSubmit)="saveExp()" class="editorial-card space-y-4 p-6 lg:col-span-5">
+            <h2 class="font-display text-lg font-bold">
+              {{ expForm.id ? 'Editar experiencia' : 'Nueva experiencia' }}
+            </h2>
+            <input name="puesto" [(ngModel)]="expForm.puesto" placeholder="Puesto" required class="input-field" />
+            <input name="empresa" [(ngModel)]="expForm.empresa" placeholder="Empresa" required class="input-field" />
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="mb-1 block text-[11px] text-zinc-500">Inicio</label>
+                <input name="fecha_inicio" type="date" [(ngModel)]="expForm.fecha_inicio" required class="input-field" />
+              </div>
+              <div>
+                <label class="mb-1 block text-[11px] text-zinc-500">Fin</label>
+                <input name="fecha_fin" type="date" [(ngModel)]="expForm.fecha_fin" [disabled]="expForm.actual" class="input-field" />
+              </div>
+            </div>
+            <label class="flex items-center gap-2 text-xs">
+              <input type="checkbox" name="actual" [(ngModel)]="expForm.actual" />
+              Trabajo actual
+            </label>
+            <textarea name="desc_es" rows="3" [(ngModel)]="expForm.descripcion_es" placeholder="Descripción (ES)" required class="input-field"></textarea>
+            <textarea name="desc_en" rows="2" [(ngModel)]="expForm.descripcion_en" placeholder="Description (EN, opcional)" class="input-field"></textarea>
+            <input name="techs" [(ngModel)]="expTechInput" placeholder="Tags separados por coma (ej. Angular, Liderazgo)" class="input-field" />
+            <div class="flex gap-2">
+              <button type="submit" [disabled]="busy()" class="btn-primary flex-1">Guardar</button>
+              @if (expForm.id) {
+                <button type="button" (click)="resetExp()" class="btn-secondary">Cancelar</button>
+              }
+            </div>
+          </form>
+
+          <div class="space-y-3 lg:col-span-7">
+            @for (item of portfolio.experiencia(); track item.id) {
+              <div class="editorial-card flex items-start justify-between gap-4 p-4">
+                <div>
+                  <h3 class="font-semibold">{{ item.puesto }}</h3>
+                  <p class="text-xs text-teal-700 dark:text-teal-400">{{ item.empresa }}</p>
+                  <p class="mt-1 line-clamp-2 text-xs text-zinc-500">{{ item.descripcion_es }}</p>
+                </div>
+                <div class="flex shrink-0 gap-2">
+                  <button type="button" (click)="editExp(item)" class="btn-secondary !px-2.5 !py-1 text-xs">Editar</button>
+                  <button type="button" (click)="deleteExp(item.id)" class="rounded-lg border border-red-200 px-2.5 py-1 text-xs text-red-600 dark:border-red-900">Borrar</button>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- TAB: EDUCACION -->
+      @if (activeTab() === 'educacion') {
+        <div class="grid gap-6 lg:grid-cols-12">
+          <form (ngSubmit)="saveEdu()" class="editorial-card space-y-4 p-6 lg:col-span-5">
+            <h2 class="font-display text-lg font-bold">
+              {{ eduForm.id ? 'Editar educación' : 'Nueva educación' }}
+            </h2>
+            <input name="titulo" [(ngModel)]="eduForm.titulo" placeholder="Título / Curso" required class="input-field" />
+            <input name="instituto" [(ngModel)]="eduForm.instituto" placeholder="Institución" required class="input-field" />
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="mb-1 block text-[11px] text-zinc-500">Inicio</label>
+                <input name="edu_inicio" type="date" [(ngModel)]="eduForm.fecha_inicio" required class="input-field" />
+              </div>
+              <div>
+                <label class="mb-1 block text-[11px] text-zinc-500">Fin</label>
+                <input name="edu_fin" type="date" [(ngModel)]="eduForm.fecha_fin" [disabled]="eduForm.actual" class="input-field" />
+              </div>
+            </div>
+            <label class="flex items-center gap-2 text-xs">
+              <input type="checkbox" name="edu_actual" [(ngModel)]="eduForm.actual" />
+              En curso
+            </label>
+            <textarea name="edu_desc_es" rows="3" [(ngModel)]="eduForm.descripcion_es" placeholder="Descripción (ES)" required class="input-field"></textarea>
+            <textarea name="edu_desc_en" rows="2" [(ngModel)]="eduForm.descripcion_en" placeholder="Description (EN, opcional)" class="input-field"></textarea>
+            <div class="flex gap-2">
+              <button type="submit" [disabled]="busy()" class="btn-primary flex-1">Guardar</button>
+              @if (eduForm.id) {
+                <button type="button" (click)="resetEdu()" class="btn-secondary">Cancelar</button>
+              }
+            </div>
+          </form>
+
+          <div class="space-y-3 lg:col-span-7">
+            @for (item of portfolio.educacion(); track item.id) {
+              <div class="editorial-card flex items-start justify-between gap-4 p-4">
+                <div>
+                  <h3 class="font-semibold">{{ item.titulo }}</h3>
+                  <p class="text-xs text-teal-700 dark:text-teal-400">{{ item.instituto }}</p>
+                  <p class="mt-1 line-clamp-2 text-xs text-zinc-500">{{ item.descripcion_es }}</p>
+                </div>
+                <div class="flex shrink-0 gap-2">
+                  <button type="button" (click)="editEdu(item)" class="btn-secondary !px-2.5 !py-1 text-xs">Editar</button>
+                  <button type="button" (click)="deleteEdu(item.id)" class="rounded-lg border border-red-200 px-2.5 py-1 text-xs text-red-600 dark:border-red-900">Borrar</button>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- TAB: SKILLS -->
+      @if (activeTab() === 'skills') {
+        <div class="grid gap-6 lg:grid-cols-12">
+          <form (ngSubmit)="saveSkill()" class="editorial-card space-y-4 p-6 lg:col-span-4">
+            <h2 class="font-display text-lg font-bold">
+              {{ skillForm.id ? 'Editar skill' : 'Nueva skill' }}
+            </h2>
+            <input name="skill_nombre" [(ngModel)]="skillForm.nombre" placeholder="Nombre (ej. Angular)" required class="input-field" />
+            <select name="skill_cat" [(ngModel)]="skillForm.categoria" class="input-field">
+              <option value="frontend">Frontend</option>
+              <option value="backend">Backend & APIs</option>
+              <option value="db_cloud">Datos & Cloud</option>
+              <option value="tools">Herramientas</option>
+              <option value="soft">Soft Skills</option>
+            </select>
+            <div class="flex gap-2">
+              <button type="submit" [disabled]="busy()" class="btn-primary flex-1">Guardar</button>
+              @if (skillForm.id) {
+                <button type="button" (click)="resetSkill()" class="btn-secondary">Cancelar</button>
+              }
+            </div>
+          </form>
+
+          <div class="grid gap-2.5 sm:grid-cols-2 lg:col-span-8">
+            @for (s of portfolio.skills(); track s.id) {
+              <div class="editorial-card flex items-center justify-between px-4 py-3">
+                <div>
+                  <p class="text-sm font-semibold">{{ s.nombre }}</p>
+                  <p class="font-mono text-[11px] text-zinc-500">{{ s.categoria }}</p>
+                </div>
+                <div class="flex gap-2">
+                  <button type="button" (click)="editSkill(s)" class="text-xs text-teal-700 dark:text-teal-400">Editar</button>
+                  <button type="button" (click)="deleteSkill(s.id)" class="text-xs text-red-600">Borrar</button>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- TAB: PROYECTOS -->
+      @if (activeTab() === 'proyectos') {
+        <div class="grid gap-6 lg:grid-cols-12">
+          <form (ngSubmit)="saveProyecto()" class="editorial-card space-y-4 p-6 lg:col-span-5">
+            <h2 class="font-display text-lg font-bold">
+              {{ proyForm.id ? 'Editar proyecto' : 'Nuevo proyecto' }}
+            </h2>
+            <input name="p_nombre" [(ngModel)]="proyForm.nombre" placeholder="Nombre del proyecto" required class="input-field" />
+            <input name="p_fecha" [(ngModel)]="proyForm.fecha" placeholder="Año o fecha (ej. 2026)" required class="input-field" />
+            <textarea name="p_desc_es" rows="3" [(ngModel)]="proyForm.descripcion_es" placeholder="Descripción (ES)" required class="input-field"></textarea>
+            <textarea name="p_desc_en" rows="2" [(ngModel)]="proyForm.descripcion_en" placeholder="Description (EN, opcional)" class="input-field"></textarea>
+            <input name="p_demo" [(ngModel)]="proyForm.demo_url" placeholder="URL Demo en vivo (opcional)" class="input-field" />
+            <input name="p_repo" [(ngModel)]="proyForm.repo_url" placeholder="URL Repositorio GitHub (opcional)" class="input-field" />
+            <input name="p_techs" [(ngModel)]="proyTechInput" placeholder="Tecnologías separadas por coma" class="input-field" />
+            <div>
+              <label class="mb-1 block text-xs text-zinc-500">Imagen de portada (Supabase Storage)</label>
+              <input type="file" accept="image/*" (change)="onUploadProjectImage($event)" class="text-xs" />
+            </div>
+            <label class="flex items-center gap-2 text-xs">
+              <input type="checkbox" name="p_destacado" [(ngModel)]="proyForm.destacado" />
+              Proyecto destacado
+            </label>
+            <div class="flex gap-2">
+              <button type="submit" [disabled]="busy()" class="btn-primary flex-1">Guardar</button>
+              @if (proyForm.id) {
+                <button type="button" (click)="resetProyecto()" class="btn-secondary">Cancelar</button>
+              }
+            </div>
+          </form>
+
+          <div class="space-y-3 lg:col-span-7">
+            @for (p of portfolio.proyectos(); track p.id) {
+              <div class="editorial-card flex items-start justify-between gap-4 p-4">
+                <div>
+                  <h3 class="font-semibold">{{ p.nombre }}</h3>
+                  <p class="font-mono text-[11px] text-zinc-500">{{ p.fecha }}</p>
+                  <p class="mt-1 line-clamp-2 text-xs text-zinc-500">{{ p.descripcion_es }}</p>
+                </div>
+                <div class="flex shrink-0 gap-2">
+                  <button type="button" (click)="editProyecto(p)" class="btn-secondary !px-2.5 !py-1 text-xs">Editar</button>
+                  <button type="button" (click)="deleteProyecto(p.id)" class="rounded-lg border border-red-200 px-2.5 py-1 text-xs text-red-600 dark:border-red-900">Borrar</button>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- TAB: MENSAJES -->
+      @if (activeTab() === 'mensajes') {
+        <div class="space-y-4">
+          @if (portfolio.mensajes().length === 0) {
+            <div class="editorial-card p-8 text-center text-sm text-zinc-500">
+              Todavía no recibiste mensajes desde el formulario de contacto.
+            </div>
+          } @else {
+            @for (m of portfolio.mensajes(); track m.id) {
+              <div class="editorial-card p-5" [ngClass]="{ 'border-teal-600/50': !m.leido }">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p class="font-semibold">
+                      {{ m.nombre }}
+                      <span class="ml-2 font-mono text-xs font-normal text-zinc-500">{{ m.email }}</span>
+                    </p>
+                    @if (m.asunto) {
+                      <p class="text-xs font-medium text-teal-700 dark:text-teal-400">{{ m.asunto }}</p>
+                    }
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button
+                      type="button"
+                      (click)="portfolio.markMensajeLeido(m.id!, !m.leido)"
+                      class="btn-secondary !px-2.5 !py-1 text-xs"
+                    >
+                      {{ m.leido ? 'Marcar no leído' : 'Marcar leído' }}
+                    </button>
+                    <button
+                      type="button"
+                      (click)="portfolio.deleteMensaje(m.id!)"
+                      class="rounded-lg border border-red-200 px-2.5 py-1 text-xs text-red-600 dark:border-red-900"
+                    >
+                      Borrar
+                    </button>
+                  </div>
+                </div>
+                <p class="mt-3 whitespace-pre-line text-sm text-zinc-700 dark:text-zinc-300">
+                  {{ m.mensaje }}
+                </p>
+              </div>
+            }
+          }
+        </div>
+      }
+    }
+  </main>
+</div>
