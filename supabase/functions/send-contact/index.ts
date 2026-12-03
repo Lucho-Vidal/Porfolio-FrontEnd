@@ -88,7 +88,7 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    // 4. Guardar en public.mensajes usando service_role (bypass RLS de forma controlada)
+    // 4. Guardar en public.mensajes usando service_role
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey);
@@ -105,12 +105,65 @@ Deno.serve(async (req: Request) => {
       return jsonResponse({ error: 'No se pudo guardar el mensaje. Intentá más tarde.' }, 500);
     }
 
+    // 5. Notificación por email vía Resend (opcional: solo corre si configuraste los secrets)
+    const resendApiKey = Deno.env.get('RESEND_API_KEY');
+    const contactToEmail = Deno.env.get('CONTACT_TO_EMAIL');
+
+    if (resendApiKey && contactToEmail) {
+      const subjectLine = asunto
+        ? `[LV.dev] ${asunto} — ${nombre}`
+        : `[LV.dev] Nuevo mensaje de ${nombre}`;
+
+      const emailRes = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${resendApiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from: 'LV.dev Portfolio <onboarding@resend.dev>',
+          to: [contactToEmail],
+          reply_to: email,
+          subject: subjectLine,
+          html: `
+            <div style="font-family: Inter, system-ui, sans-serif; max-width: 560px; margin: 0 auto; color: #18181b;">
+              <p style="font-family: monospace; font-size: 12px; color: #0f766e; text-transform: uppercase; letter-spacing: 0.1em;">
+                LV.dev · Nuevo contacto
+              </p>
+              <h2 style="margin: 8px 0 16px;">${escapeHtml(asunto || 'Mensaje desde el portfolio')}</h2>
+              <p style="margin: 4px 0;"><strong>Nombre:</strong> ${escapeHtml(nombre)}</p>
+              <p style="margin: 4px 0;"><strong>Email:</strong> ${escapeHtml(email)}</p>
+              <hr style="border: none; border-top: 1px solid #e4e4e7; margin: 16px 0;" />
+              <p style="white-space: pre-line; line-height: 1.6;">${escapeHtml(mensaje)}</p>
+              <hr style="border: none; border-top: 1px solid #e4e4e7; margin: 16px 0;" />
+              <p style="font-size: 12px; color: #71717a;">
+                Podés responder este correo directamente para contestarle a ${escapeHtml(nombre)}.
+              </p>
+            </div>
+          `,
+        }),
+      });
+
+      if (!emailRes.ok) {
+        console.error('Resend notification failed:', await emailRes.text());
+      }
+    }
+
     return jsonResponse({ ok: true }, 200);
   } catch (err) {
     console.error('send-contact error:', err);
     return jsonResponse({ error: 'Solicitud inválida.' }, 400);
   }
 });
+
+function escapeHtml(str: string): string {
+  return str
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
 
 function jsonResponse(data: Record<string, unknown>, status: number): Response {
   return new Response(JSON.stringify(data), {

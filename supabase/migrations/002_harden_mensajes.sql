@@ -18,3 +18,7 @@ alter table public.mensajes
   add constraint mensajes_nombre_len check (char_length(trim(nombre)) between 2 and 120),
   add constraint mensajes_email_valid check (email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$' and char_length(email) <= 160),
   add constraint mensajes_mensaje_len check (char_length(trim(mensaje)) between 10 and 2000);
+
+-- 3. Asegurar permisos para service_role (usado por la Edge Function)
+grant all on public.mensajes to service_role;
+grant usage, select on all sequences in schema public to service_role;
