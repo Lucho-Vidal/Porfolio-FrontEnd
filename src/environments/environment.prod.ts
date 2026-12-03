@@ -2,7 +2,7 @@ export const environment = {
   production: true,
   // Reemplazá estos valores con tu Project URL y Anon Public Key de Supabase
   // (Settings -> API en tu panel de Supabase)
-  supabaseUrl: '',
-  supabaseAnonKey: '',
+  supabaseUrl: 'https://cpsukkoavhglyahhhjnr.supabase.co',
+  supabaseAnonKey: 'sb_publishable_5ECG6U-PejHtUWhmZF7K5g_naxZeEpe',
   githubUsername: 'Lucho-Vidal',
 };
