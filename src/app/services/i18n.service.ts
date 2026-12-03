@@ -57,6 +57,8 @@ const DICTIONARY: Record<Lang, Record<string, string>> = {
     'contact.send': 'Enviar mensaje',
     'contact.sending': 'Enviando...',
     'contact.success': '¡Mensaje enviado! Gracias por escribir, te responderé pronto.',
+    'contact.captchaRequired': 'Completá la verificación de seguridad antes de enviar.',
+    'contact.cooldown': 'Esperá unos segundos antes de enviar otro mensaje.',
     'footer.rights': 'Todos los derechos reservados.',
   },
   en: {
@@ -113,6 +115,8 @@ const DICTIONARY: Record<Lang, Record<string, string>> = {
     'contact.send': 'Send message',
     'contact.sending': 'Sending...',
     'contact.success': 'Message sent! Thanks for reaching out, I will get back to you soon.',
+    'contact.captchaRequired': 'Please complete the security verification before sending.',
+    'contact.cooldown': 'Please wait a moment before sending another message.',
     'footer.rights': 'All rights reserved.',
   },
 };

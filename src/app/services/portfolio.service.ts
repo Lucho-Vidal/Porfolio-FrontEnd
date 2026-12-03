@@ -152,9 +152,46 @@ export class PortfolioService {
   }
 
   // --- Mensajes de Contacto ---
-  async sendMessage(msg: MensajeContacto): Promise<{ error: string | null }> {
+  async sendMessage(
+    msg: MensajeContacto,
+    turnstileToken?: string,
+    honeypot?: string
+  ): Promise<{ error: string | null }> {
     if (!this.sb.client) {
       return { error: 'Configurá Supabase en environment.ts para habilitar el envío de mensajes.' };
+    }
+
+    // Si hay Turnstile configurado, enviamos siempre vía Edge Function con validación server-side
+    if (turnstileToken) {
+      const { data, error } = await this.sb.client.functions.invoke('send-contact', {
+        body: {
+          nombre: msg.nombre,
+          email: msg.email,
+          asunto: msg.asunto || '',
+          mensaje: msg.mensaje,
+          website: honeypot || '',
+          turnstileToken,
+        },
+      });
+
+      if (error) {
+        const msgText =
+          (data as { error?: string } | null)?.error ||
+          error.message ||
+          'No se pudo enviar el mensaje.';
+        return { error: msgText };
+      }
+
+      if ((data as { error?: string } | null)?.error) {
+        return { error: (data as { error: string }).error };
+      }
+
+      return { error: null };
+    }
+
+    // Fallback temporal mientras turnstileSiteKey esté vacío
+    if (honeypot && honeypot.trim().length > 0) {
+      return { error: null };
     }
     const { error } = await this.sb.client.from('mensajes').insert({
       nombre: msg.nombre,
